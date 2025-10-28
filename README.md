@@ -2,10 +2,6 @@
 
 Hệ thống quản lý công việc được xây dựng bằng ASP.NET Core Web API, Vue.js và SQL Server. Dự án được thiết kế cho chương trình thực tập sinh với đầy đủ các tính năng xác thực, phân quyền, quản lý công việc và containerization.
 
-## Giới thiệu
-
-Đây là một ứng dụng web hoàn chỉnh cho phép người dùng quản lý công việc cá nhân một cách hiệu quả. Hệ thống cung cấp giao diện web thân thiện và API RESTful để tương tác với dữ liệu.
-
 ### Tính năng chính
 
 **Quản lý tài khoản:**
@@ -87,48 +83,141 @@ Mối quan hệ: 1 User có nhiều Tasks (1-n)
 - SQL Server 2019+ hoặc LocalDB
 - Git
 
-## Hướng dẫn cài đặt
+## Hướng dẫn cài đặt (SETUP)
 
-### Cách 1: Chạy với Docker (đơn giản nhất)
+# HƯỚNG DẪN SETUP DỰ ÁN Ở MÁY MỚI
+
+## 📋 Yêu cầu trước khi bắt đầu
+
+- **Git** đã được cài đặt
+- **Docker Desktop** (khuyến nghị) HOẶC
+- **.NET SDK 8.0** + **Node.js 18+** + **SQL Server** (nếu chạy local)
+
+## 🚀 Cách 1: Setup với Docker (Đơn giản nhất - Khuyến nghị)
+
+### Bước 1: Clone repository
 
 ```bash
-# Clone repository
-git clone <repository-url>
-cd Plan_Intern_CS
+# Clone dự án từ GitHub
+git clone https://github.com/ykjob01/Plan_Intern_CS.git
 
-# Chạy toàn bộ hệ thống
+# Di chuyển vào thư mục dự án
+cd Plan_Intern_CS
+```
+
+### Bước 2: Khởi động toàn bộ hệ thống
+
+```bash
+# Khởi động tất cả services (database, API, frontend)
 docker-compose up -d
 
-# Truy cập:
-# Frontend: http://localhost:3000
-# API: http://localhost:5001
-# Swagger: http://localhost:5001/swagger
+# Xem logs để đảm bảo mọi thứ chạy OK
+docker-compose logs -f
 ```
 
-### Cách 2: Chạy local
+### Bước 3: Kiểm tra trạng thái
 
-**Bước 1: Chuẩn bị database**
 ```bash
-# Dùng Docker cho SQL Server
+# Kiểm tra trạng thái các containers
+docker-compose ps
+
+# Kết quả mong đợi:
+# task_mssql    - healthy
+# task_api      - running
+# task_frontend - running
+```
+
+### Bước 4: Truy cập ứng dụng
+
+- **Frontend**: http://localhost:3000
+- **API Swagger**: http://localhost:5001/swagger
+- **SQL Server**: localhost:1433 (user: `sa`, pass: `@AAAaaa123123`)
+
+### Tài khoản mặc định
+
+**Admin:**
+- Username: `admin`
+- Password: `Admin123`
+
+**User thường:**
+- Username: `user`
+- Password: `User123`
+
+---
+
+## 💻 Cách 2: Chạy Local (Không dùng Docker)
+
+### Bước 1: Clone repository
+
+```bash
+git clone https://github.com/your-username/Plan_Intern_CS.git
+cd Plan_Intern_CS
+```
+
+### Bước 2: Khởi động SQL Server
+
+**Tùy chọn A: Dùng Docker chỉ cho SQL Server**
+```bash
 docker-compose up mssql -d
-
-# Hoặc cài SQL Server local và cập nhật connection string
 ```
 
-**Bước 2: Chạy Backend**
+**Tùy chọn B: Dùng SQL Server local**
+- Cài SQL Server hoặc SQL Server Express
+- Cập nhật connection string trong `src/TaskApi/appsettings.Development.json`
+
+### Bước 3: Chạy Backend API
+
 ```bash
+# Di chuyển vào thư mục API
 cd src/TaskApi
+
+# Restore dependencies
 dotnet restore
+
+# Chạy migrations để tạo database
 dotnet ef database update --project ../TaskInfrastructure
+
+# Chạy API
 dotnet run
+
+# API sẽ chạy tại: http://localhost:5001
 ```
 
-**Bước 3: Chạy Frontend**
+### Bước 4: Chạy Frontend
+
+Mở terminal mới:
+
 ```bash
+# Di chuyển vào thư mục frontend
 cd frontend/task-frontend
+
+# Cài dependencies
 npm install
+
+# Tạo file .env.local với nội dung:
+echo "VITE_API_URL=http://localhost:5001/api" > .env.local
+
+# Chạy dev server
 npm run dev
+
+# Frontend sẽ chạy tại: http://localhost:5173
 ```
+
+---
+
+## 🧪 Chạy Tests
+
+```bash
+# Chạy tất cả tests
+cd tests/TaskApi.Tests
+dotnet test
+
+# Chạy với details
+dotnet test --logger "console;verbosity=detailed"
+```
+
+---
+
 
 ## Sử dụng API
 
@@ -142,11 +231,9 @@ npm run dev
 - Username: user
 - Password: User123
 
-### API Documentation
+### API 
 
-Xem file `API_DOCUMENTATION.md` để biết chi tiết tất cả endpoints
-
-Hoặc truy cập Swagger UI: http://localhost:5001/swagger
+Truy cập Swagger UI: http://localhost:5001/swagger
 
 ### Ví dụ sử dụng
 
@@ -173,37 +260,6 @@ cd tests/TaskApi.Tests
 dotnet test
 ```
 
-## Triển khai
-
-### Triển khai lên Azure App Service
-
-1. Tạo resources trên Azure Portal
-2. Cấu hình connection string và JWT settings
-3. Deploy từ Visual Studio hoặc dùng Azure CLI
-
-### Triển khai lên VPS
-
-1. Cài Docker và Docker Compose trên VPS
-2. Clone repository
-3. Chạy `docker-compose up -d`
-4. Cấu hình Nginx làm reverse proxy (tùy chọn)
-
-Chi tiết xem trong file `README.md` đầy đủ
-
-## Cấu trúc project
-
-```
-Plan_Intern_CS/
-├── src/                    # Mã nguồn backend
-│   ├── TaskApi/           # API Controllers, Services
-│   ├── TaskCore/          # Domain models, DTOs
-│   └── TaskInfrastructure/# Database, Repositories
-├── tests/                 # Unit & Integration tests
-├── frontend/              # Mã nguồn frontend Vue.js
-├── docker-compose.yml     # Docker configuration
-└── README.md             # File này
-```
-
 ## Bảo mật
 
 - Mật khẩu được mã hóa bằng BCrypt
@@ -213,18 +269,3 @@ Plan_Intern_CS/
 - Ngăn chặn SQL injection
 - CORS được cấu hình phù hợp
 
-## Hỗ trợ
-
-Nếu gặp vấn đề:
-- Xem file `QUICKSTART.md` để khởi động nhanh
-- Xem file `API_DOCUMENTATION.md` để biết chi tiết API
-- Tạo issue trên GitHub
-- Liên hệ email: your-email@example.com
-
-## License
-
-Dự án sử dụng MIT License
-
----
-
-Được xây dựng cho chương trình thực tập CS
