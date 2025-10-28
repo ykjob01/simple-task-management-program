@@ -101,8 +101,8 @@ docker-compose up -d
 
 # Truy cập:
 # Frontend: http://localhost:3000
-# API: http://localhost:5000
-# Swagger: http://localhost:5000/swagger
+# API: http://localhost:5001
+# Swagger: http://localhost:5001/swagger
 ```
 
 ### Cách 2: Chạy local
@@ -146,20 +146,20 @@ npm run dev
 
 Xem file `API_DOCUMENTATION.md` để biết chi tiết tất cả endpoints
 
-Hoặc truy cập Swagger UI: http://localhost:5000/swagger
+Hoặc truy cập Swagger UI: http://localhost:5001/swagger
 
 ### Ví dụ sử dụng
 
 **Đăng ký:**
 ```bash
-curl -X POST http://localhost:5000/api/auth/register \
+curl -X POST http://localhost:5001/api/auth/register \
   -H "Content-Type: application/json" \
   -d '{"username":"test","email":"test@test.com","password":"Test123"}'
 ```
 
 **Tạo công việc:**
 ```bash
-curl -X POST http://localhost:5000/api/tasks \
+curl -X POST http://localhost:5001/api/tasks \
   -H "Authorization: Bearer <token>" \
   -H "Content-Type: application/json" \
   -d '{"title":"Công việc mới","priority":1}'
