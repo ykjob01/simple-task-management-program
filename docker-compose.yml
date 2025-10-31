@@ -1,0 +1,66 @@
+services:
+  # SQL Server Database
+  mssql:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: task_mssql
+    environment:
+      - ACCEPT_EULA=Y
+      - SA_PASSWORD=@AAAaaa123123
+      - MSSQL_PID=Express
+    ports:
+      - "1433:1433"
+    volumes:
+      - mssql-data:/var/opt/mssql
+    networks:
+      - task-network
+    healthcheck:
+      test: /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P "@AAAaaa123123" -Q "SELECT 1" -C || exit 1
+      interval: 10s
+      timeout: 3s
+      retries: 10
+      start_period: 10s
+    restart: unless-stopped
+
+  # ASP.NET Core API
+  taskapi:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: task_api
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ASPNETCORE_URLS=http://+:8080
+      - ConnectionStrings__DefaultConnection=Server=mssql,1433;Database=task_management;User Id=sa;Password=@AAAaaa123123;TrustServerCertificate=True;
+      - Jwt__Key=this_is_a_very_long_secret_key_for_jwt_token_generation_minimum_32_characters
+      - Jwt__Issuer=TaskManagementApi
+      - Jwt__Audience=TaskManagementApiUsers
+      - Jwt__ExpireMinutes=1440
+    ports:
+      - "5001:8080"
+    depends_on:
+      mssql:
+        condition: service_healthy
+    networks:
+      - task-network
+    restart: unless-stopped
+
+  # Frontend (Vue.js)
+  frontend:
+    build:
+      context: ./frontend/task-frontend
+      dockerfile: Dockerfile
+    container_name: task_frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      - taskapi
+    networks:
+      - task-network
+    restart: unless-stopped
+
+networks:
+  task-network:
+    driver: bridge
+
+volumes:
+  mssql-data:
