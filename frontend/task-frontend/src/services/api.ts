@@ -5,7 +5,7 @@ import { useToast } from 'vue-toastification'
 const toast = useToast()
 
 const api: AxiosInstance = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || 'https://localhost:5090/api',
+  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:5001/api',
   headers: {
     'Content-Type': 'application/json'
   }
@@ -31,7 +31,8 @@ api.interceptors.response.use(
   (error: AxiosError<any>) => {
     if (error.response) {
       const status = error.response.status
-      const message = error.response.data?.message || 'An error occurred'
+      const message = (error.response.data as any)?.message || 'An error occurred'
+      const url = (error.config?.url || '').toString()
 
       if (status === 401) {
         const authStore = useAuthStore()
@@ -40,7 +41,12 @@ api.interceptors.response.use(
       } else if (status === 403) {
         toast.error('You do not have permission to perform this action.')
       } else if (status >= 500) {
-        toast.error('Server error. Please try again later.')
+        // Special-case login endpoint returning 500 for invalid creds
+        if (url.includes('/auth/login')) {
+          toast.error('Invalid username or password')
+        } else {
+          toast.error('Server error. Please try again later.')
+        }
       } else {
         toast.error(message)
       }

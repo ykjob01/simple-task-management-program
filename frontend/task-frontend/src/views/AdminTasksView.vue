@@ -1,14 +1,19 @@
 <script setup lang="ts">
 import { ref, onMounted, computed } from 'vue'
+import { useRouter } from 'vue-router'
 import { taskService } from '@/services/taskService'
 import TheHeader from '@/components/TheHeader.vue'
 import TaskCard from '@/components/TaskCard.vue'
 import LoadingSpinner from '@/components/LoadingSpinner.vue'
+import ConfirmDialog from '@/components/ConfirmDialog.vue'
+import { useConfirm } from '@/composables/useConfirm'
 import type { Task } from '@/types'
 import { Shield } from 'lucide-vue-next'
 
+const router = useRouter()
 const tasks = ref<Task[]>([])
 const loading = ref(false)
+const { isOpen, message, confirm, handleConfirm, handleCancel } = useConfirm()
 
 onMounted(async () => {
   loading.value = true
@@ -35,6 +40,30 @@ const tasksByUser = computed(() => {
   
   return grouped
 })
+
+function handleEdit(task: Task) {
+  router.push(`/tasks/${task.id}/edit`)
+}
+
+async function handleDelete(task: Task) {
+  const confirmed = await confirm(`Are you sure you want to delete "${task.title}"?`)
+  if (confirmed) {
+    await taskService.deleteTask(task.id)
+    tasks.value = tasks.value.filter(t => t.id !== task.id)
+  }
+}
+
+async function handleToggleComplete(task: Task) {
+  await taskService.updateTask(task.id, {
+    title: task.title,
+    description: task.description,
+    deadline: task.deadline,
+    priority: task.priority,
+    completed: !task.completed
+  })
+  const target = tasks.value.find(t => t.id === task.id)
+  if (target) target.completed = !target.completed
+}
 </script>
 
 <template>
@@ -63,10 +92,21 @@ const tasksByUser = computed(() => {
               v-for="task in userTasks"
               :key="task.id"
               :task="task"
+              @edit="handleEdit"
+              @delete="handleDelete"
+              @toggle-complete="handleToggleComplete"
             />
           </div>
         </div>
       </div>
     </main>
+
+    <!-- Confirm Dialog for admin actions -->
+    <ConfirmDialog
+      :is-open="isOpen"
+      :message="message"
+      @confirm="handleConfirm"
+      @cancel="handleCancel"
+    />
   </div>
 </template>

@@ -22,10 +22,14 @@ export const useAuthStore = defineStore('auth', () => {
 
     user.value = {
       id: payload['http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier'] ?? '',
-      username: payload['http://schemas.xmlsoap.org/ws/2005/05/identity/claims/name'] ?? '',
-      email: payload['http://schemas.xmlsoap.org/ws/2005/05/identity/claims/emailaddress'] ?? '',
-      role: payload['http://schemas.microsoft.com/ws/2008/06/identity/claims/role'] 
-            || localStorage.getItem('role') 
+      username: payload['http://schemas.xmlsoap.org/ws/2005/05/identity/claims/name']
+                || localStorage.getItem('username')
+                || '',
+      email: payload['http://schemas.xmlsoap.org/ws/2005/05/identity/claims/emailaddress']
+             || localStorage.getItem('email')
+             || '',
+      role: payload['http://schemas.microsoft.com/ws/2008/06/identity/claims/role']
+            || localStorage.getItem('role')
             || 'USER'
     }
   } catch (error) {
@@ -42,7 +46,9 @@ export const useAuthStore = defineStore('auth', () => {
       const response = await authService.login(credentials)
       token.value = response.token
       localStorage.setItem('token', response.token)
-    localStorage.setItem('role', response.role)
+      localStorage.setItem('role', response.role)
+      localStorage.setItem('username', response.username)
+      localStorage.setItem('email', response.email)
       
       user.value = {
         id: '',
@@ -64,6 +70,9 @@ export const useAuthStore = defineStore('auth', () => {
       const response = await authService.register(data)
       token.value = response.token
       localStorage.setItem('token', response.token)
+      localStorage.setItem('role', response.role)
+      localStorage.setItem('username', response.username)
+      localStorage.setItem('email', response.email)
       
       user.value = {
         id: '',

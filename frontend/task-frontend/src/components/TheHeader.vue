@@ -1,14 +1,15 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import { storeToRefs } from 'pinia'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import { LogOut, User, ListTodo, Shield } from 'lucide-vue-next'
 
 const router = useRouter()
 const authStore = useAuthStore()
+const { user, isAdmin } = storeToRefs(authStore)
 
-const username = computed(() => authStore.user?.username || 'User')
-const isAdmin = computed(() => authStore.isAdmin)
+const username = computed(() => user.value?.username || 'User')
 
 function handleLogout() {
   authStore.logout()
@@ -28,7 +29,8 @@ function handleLogout() {
 
         <!-- User menu -->
         <div class="flex items-center space-x-4">
-          <span class="text-sm text-gray-600 flex items-center">
+          <!-- Show username for regular users; show Admin with icon for admins -->
+          <span v-if="!isAdmin" class="text-sm text-gray-600 flex items-center">
             <User class="w-4 h-4 mr-1" />
             {{ username }}
           </span>
@@ -39,7 +41,7 @@ function handleLogout() {
             class="text-sm text-gray-600 hover:text-primary-600 flex items-center"
           >
             <Shield class="w-4 h-4 mr-1" />
-            Admin
+            Admin Dashboard
           </router-link>
 
           <button
